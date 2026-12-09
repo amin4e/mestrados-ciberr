@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>PgWeb - Ap01 - Resolução</title>
+	</head>
+
+	<body>
+		<table border="1" align="center">
+			<tr>
+				<td rowspan="5">Aluno nº {{ numero }}</td>
+				<td rowspan="5">{% if foto %}<img src="/static/images/profile/{{ foto }}" alt="Foto de {{ nome }}">{% endif %}</td>
+				
+				<td>Nome</td> <td>{{ nome }}</td>
+			</tr>
+			
+			<tr>
+				<td>NIF</td> <td>{{ nif }}</td>
+			</tr>
+			
+			<tr>
+				<td>Sobrenome</td> <td>{{ sobrenome }}</td>
+			</tr>
+			
+			<tr>
+				<td>Email</td> <td><a href="mailto:{{ email }}">{{ email }}</a></td>
+			</tr>
+			
+			<tr>
+				<td>Telefone</td> <td>{{ telefone }}</td>
+			</tr>
+			
+			
+		</table>
+		
+		<a href="{{ url_for('ListaAlunos', source=request.args.get('source', request.form.get('origem', 'file')), mode=request.args.get('mode', 'fixa')) }}">Back</a>
+	</body>
+</html>

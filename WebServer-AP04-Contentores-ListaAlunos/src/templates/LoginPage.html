@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>PgWeb - Ap1 - Resolução</title>
+		
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <script src="/static/scripts/Login.js" defer></script>
+    <style>
+      .valido{
+        border-color:green;
+      }
+
+      .invalido{
+        border-color:red;
+      }
+    </style>
+	</head>
+	
+	<body>
+		<form action="{{url_for('loginFile')}}" method="POST">
+      <fieldset>
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="exemplo@dominio.com" required>
+      </fieldset>
+
+      <fieldset>
+        <label for="password">Palavra-passe</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required>
+      </fieldset>
+
+      <footer>
+        <label>
+          <input type="checkbox" name="remember"> Lembrar-me
+        <div class="login-footer">
+        <span>Ainda não tens conta? <a href="{{ url_for('FormCriaAluno') }}">Criar aluno</a></span>
+        <!--span>Precisas de confirmar o e-mail? <a href="{{ url_for('enviarEmailAut') }}">Verificar conta</a></span-->
+    </div>
+      </footer>
+
+      <button type="submit">Entrar</button>
+    </form>
+	</body>		
+</html>
