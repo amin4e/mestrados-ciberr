@@ -1,0 +1,37 @@
+{% extends "index.html" %}
+
+{% block titulo %}Candidaturas{% endblock %}
+
+{% block conteudo %}
+  <div class="card">
+    <div class="card-cabecalho">
+      <h2 class="card-titulo" id="titulo-lista">Candidaturas por avaliar</h2>
+      <div class="botoes-filtro">
+        <button type="button" id="btn-por-avaliar" class="btn btn-contorno ativo">Por avaliar</button>
+        <button type="button" id="btn-avaliadas" class="btn btn-contorno">Avaliadas</button>
+      </div>
+    </div>
+
+    <div class="tabela-wrapper">
+      <table class="tabela" id="tabela-candidaturas" hidden>
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Candidato</th>
+            <th>Data Submissão</th>
+            <th>Pontuação</th>
+            <th>Estado</th>
+            <th class="texto-direita">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-candidaturas"></tbody>
+      </table>
+    </div>
+
+    <p id="sem-candidaturas" class="texto-suave" hidden>Não há candidaturas nesta lista.</p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/PaginaDocente.js"></script>
+{% endblock %}

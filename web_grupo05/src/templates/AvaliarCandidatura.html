@@ -1,0 +1,63 @@
+{% extends "index.html" %}
+
+{% block titulo %}Avaliar candidatura{% endblock %}
+
+{% block conteudo %}
+  <p><a class="link" href="/docente">← Voltar às candidaturas</a></p>
+
+  <div class="card">
+    <h2 class="card-titulo">Candidatura nº {{ id_cand }}</h2>
+    <table class="tabela">
+      <tr><th>Candidato</th><td id="nome"></td></tr>
+      <tr><th>E-mail</th><td id="email"></td></tr>
+      <tr><th>Estado</th><td><span id="estado" class="badge"></span></td></tr>
+      <tr><th>Identificação</th><td><a id="link-bi" class="link-pdf" target="_blank" hidden>Comprovativo do BI/CC</a></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 class="card-titulo">Habilitações</h3>
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead>
+          <tr><th>Grau</th><th>Instituição</th><th>Curso</th><th>Ano</th><th>Nota</th><th>Documento PDF</th></tr>
+        </thead>
+        <tbody id="lista-habilitacoes"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-titulo">Critérios</h3>
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead>
+          <tr><th>Critério</th><th>Peso</th><th>Nota</th><th>Documento PDF</th></tr>
+        </thead>
+        <tbody id="lista-criterios"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-titulo">A minha avaliação</h3>
+    <form id="form-avaliacao" action="/docente/avaliar?id_cand={{ id_cand }}" method="post" novalidate>
+      <div class="campo-grupo">
+        <label for="pontuacao">Pontuação (0 a 20)</label>
+        <input id="pontuacao" name="pontuacao" type="number" min="0" max="20" step="0.01">
+        <span class="campo-erro" hidden></span>
+      </div>
+      <div class="campo-grupo">
+        <label for="comentario">Comentário (opcional)</label>
+        <textarea id="comentario" name="comentario" rows="4" maxlength="500"></textarea>
+        <span class="campo-erro" hidden></span>
+      </div>
+      <button type="submit" class="btn btn-primario">Guardar avaliação</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script>const ID_CANDIDATURA = {{ id_cand }};</script>
+  <script src="/static/scripts/AvaliarCandidatura.js"></script>
+{% endblock %}

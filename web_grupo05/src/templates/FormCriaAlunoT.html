@@ -1,0 +1,74 @@
+{% extends "index.html" %}
+
+{% block titulo %}Criar conta{% endblock %}
+
+{% block conteudo %}
+  <div class="card card-medio">
+    <h2 class="card-titulo">Criar conta de candidato</h2>
+
+    {% for erro in erros %}
+      <div class="alerta alerta-erro" role="alert">{{ erro }}</div>
+    {% endfor %}
+
+    <form class="form-candidatura" method="post" action="{{ url_for('criarUtilizador') }}" enctype="multipart/form-data" novalidate>
+
+      <div class="grelha-2">
+        <div class="campo-grupo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome" placeholder="João Silva" value="{{ request.form.get('nome', '') }}" type="text" maxlength="100">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" placeholder="nome@exemplo.pt" value="{{ request.form.get('email', '') }}" type="email" maxlength="50">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="bi">Nº do BI / Cartão de Cidadão</label>
+          <input id="bi" name="bi" placeholder="12345678" value="{{ request.form.get('bi', '') }}" type="text" maxlength="8" inputmode="numeric">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="data_nascimento">Data de nascimento</label>
+          <input id="data_nascimento" name="data_nascimento" value="{{ request.form.get('data_nascimento', '') }}" type="date">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="password">Palavra-passe</label>
+          <input id="password" name="password" placeholder="Mínimo 8 caracteres" type="password">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="confirmar">Confirmar palavra-passe</label>
+          <input id="confirmar" name="confirmar" placeholder="Repita a palavra-passe" type="password">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="bi_comprovativo">Comprovativo do BI/CC (PDF)</label>
+          <input id="bi_comprovativo" name="bi_comprovativo" type="file" accept=".pdf">
+          <span class="campo-erro" hidden></span>
+        </div>
+
+        <div class="campo-grupo">
+          <label for="foto">Foto de perfil (opcional)</label>
+          <input id="foto" name="foto" type="file" accept=".jpg,.jpeg,.png,.gif,.webp">
+          <span class="campo-erro" hidden></span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primario btn-largo">Criar conta</button>
+    </form>
+
+    <p class="texto-centro">Já tens conta? <a class="link" href="{{ url_for('loginPage') }}">Iniciar sessão</a></p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/FormCriaAluno.js"></script>
+{% endblock %}

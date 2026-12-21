@@ -1,0 +1,117 @@
+services:
+  app-leic:
+    # Opcional
+    build:
+      context: .
+      dockerfile: Dockerfile # Alterar para o nome do ficheiro pretendido.
+    image: lista-alunos-leic:latest # Nome e tag da imagem gerada.
+    # Obrigatório
+    container_name: flask-lista-alunos
+    # Opcional
+    restart: unless-stopped
+    # Opcional
+    depends_on:
+      mysql-db-leic:
+        condition: service_healthy
+      postgres-db-leic:
+        condition: service_healthy
+      oracle-db-leic:
+        condition: service_healthy
+    # Opcional
+    environment:
+      MYSQL_HOST: mysql-db-leic
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: alunos
+      MYSQL_USER: alunos_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-alunos_mysql_dev}
+      POSTGRES_HOST: postgres-db-leic
+      POSTGRES_PORT: 5432
+      POSTGRES_DATABASE: alunos
+      POSTGRES_USER: alunos_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alunos_postgres_dev}
+      ORACLE_HOST: oracle-db-leic
+      ORACLE_PORT: 1521
+      ORACLE_SERVICE_NAME: FREEPDB1
+      ORACLE_USER: alunos_app
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-alunos_oracle_dev}
+      #configuração para o servidor conseguir enviar emails
+      MAIL_SERVER: ${MAIL_SERVER:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+      MAIL_USE_SSL: ${MAIL_USE_SSL:-false}
+      MAIL_USERNAME: ${MAIL_USERNAME:-mestradosenidh@gmail.com}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-xrzo pvpi gopk viwh}
+      MAIL_DEFAULT_SENDER: ${MAIL_DEFAULT_SENDER:-mestradosenidh@gmail.com}
+      SECRET_KEY: ${SECRET_KEY:-chave_secreta}
+    ports:
+      - "80:80"
+    volumes:
+      # Remover esta montagem na versão final para usar src incluído na imagem.
+      - ./src:/app/src
+
+  mysql-db-leic:
+    image: mysql:8.4
+    container_name: mysql-lista-alunos-leic
+    restart: unless-stopped
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_DATABASE: alunos
+      MYSQL_USER: alunos_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-alunos_mysql_dev}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_mysql_dev}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data-leic:/var/lib/mysql
+      - ./Volumes/database/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  postgres-db-leic:
+    image: postgres:17
+    container_name: postgres-lista-alunos-leic
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: alunos
+      POSTGRES_USER: alunos_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-alunos_postgres_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data-leic:/var/lib/postgresql/data
+      - ./Volumes/database/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  oracle-db-leic:
+    image: gvenzl/oracle-free:23-slim
+    container_name: oracle-lista-alunos-leic
+    restart: unless-stopped
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_SYS_PASSWORD:-sys_oracle_dev}
+      APP_USER: alunos_app
+      APP_USER_PASSWORD: ${ORACLE_PASSWORD:-alunos_oracle_dev}
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data-leic:/opt/oracle/oradata
+      - ./Volumes/database/oracle:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  mysql-data-leic:
+  postgres-data-leic:
+  oracle-data-leic:

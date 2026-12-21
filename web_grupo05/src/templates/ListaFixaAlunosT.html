@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>PgWeb - Ap01 - Resolução</title>
+	</head>
+	
+	<body>
+		<h1 align="center">{{ curso }}</h1>
+        <h2 align="{{ alinha }}">{{ uc }}</h2>
+		<h3 align="center">Modo fixo</h3>
+
+		<ul>
+		{% for alunoCorrente in alunos %}
+		
+			<li>
+				<a href="{{ url_for('MostraAluno',source=request.args.get('source', 'file'), mode='fixa') }}">
+					{{ nome  }} {{ sobrenome}}
+				</a>
+			</li>
+		
+		{% endfor %}
+		</ul>
+		
+		<a href="/static/listaFixaAlunos.html">Back</a>
+	</body>
+</html>

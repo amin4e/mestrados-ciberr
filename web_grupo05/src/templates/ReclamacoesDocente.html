@@ -1,0 +1,50 @@
+{% extends "index.html" %}
+
+{% block titulo %}Reclamações{% endblock %}
+
+{% block conteudo %}
+  <div class="card">
+    <h2 class="card-titulo">Reclamações</h2>
+    <p class="texto-suave">Depois de deferir uma reclamação, pode mudar a posição do candidato na seriação provisória, no Ranking.</p>
+  </div>
+
+  {% for r in reclamacoes %}
+    <div class="card">
+      <div class="card-cabecalho">
+        <h3 class="card-titulo">{{ r[1] }} <span class="texto-suave">· candidatura nº {{ r[5] }} · {{ r[6].strftime("%d/%m/%Y") }}</span></h3>
+        <span class="badge estado-{{ r[3]|lower }}">{{ r[3] }}</span>
+      </div>
+
+      <p>{{ r[2] }}</p>
+      <p><a class="link" href="/docente/candidatura?id_cand={{ r[5] }}">Ver candidatura</a></p>
+
+      {% if r[3] == "Pendente" %}
+        <form action="/docente/reclamacao?id_rec={{ r[0] }}" method="post" novalidate>
+          <div class="campo-grupo">
+            <label for="resposta_{{ r[0] }}">Resposta</label>
+            <textarea id="resposta_{{ r[0] }}" name="resposta" rows="3" maxlength="500" required></textarea>
+            <span class="campo-erro" hidden></span>
+          </div>
+          <div class="campo-grupo">
+            <label for="decisao_{{ r[0] }}">Decisão</label>
+            <select id="decisao_{{ r[0] }}" name="decisao" required>
+              <option value="">Selecionar...</option>
+              <option value="Deferida">Deferida</option>
+              <option value="Indeferida">Indeferida</option>
+            </select>
+            <span class="campo-erro" hidden></span>
+          </div>
+          <button type="submit" class="btn btn-primario">Responder</button>
+        </form>
+      {% else %}
+        <p><strong>Resposta:</strong> {{ r[4] }}</p>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="card"><p class="texto-suave">Não há reclamações.</p></div>
+  {% endfor %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/Validacoes.js"></script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "index.html" %}
+
+{% block titulo %}Iniciar sessão{% endblock %}
+
+{% block conteudo %}
+  <div class="card card-pequeno">
+    <h2 class="card-titulo">Iniciar sessão</h2>
+
+    {% if erro %}
+      <div class="alerta alerta-erro" role="alert">{{ erro }}</div>
+    {% endif %}
+
+    <form action="{{ url_for('login') }}" method="POST" novalidate>
+      <div class="campo-grupo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" placeholder="exemplo@dominio.com">
+        <span class="campo-erro" hidden></span>
+      </div>
+
+      <div class="campo-grupo">
+        <label for="password">Palavra-passe</label>
+        <input type="password" id="password" name="password" placeholder="••••••••">
+        <span class="campo-erro" hidden></span>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" name="remember"> Lembrar-me
+      </label>
+
+      <button type="submit" class="btn btn-primario btn-largo">Entrar</button>
+    </form>
+
+    <p class="texto-centro">Ainda não tens conta? <a class="link" href="{{ url_for('FormCriaAluno') }}">Criar conta</a></p>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/Login.js"></script>
+{% endblock %}

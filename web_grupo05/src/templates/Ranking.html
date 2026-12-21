@@ -1,0 +1,152 @@
+{% extends "index.html" %}
+
+{% block titulo %}Ranking{% endblock %}
+
+{% block conteudo %}
+  <div class="card">
+    <div class="card-cabecalho">
+      <h2 class="card-titulo">Ranking — {{ edicao[1] }}</h2>
+      {% if not definitiva %}
+        <div class="botoes-filtro">
+          <form action="/docente/publicar?tipo=provisoria" method="post">
+            <button type="submit" class="btn btn-contorno">Gerar lista provisória</button>
+          </form>
+          <form action="/docente/publicar?tipo=definitiva" method="post">
+            <button type="submit" class="btn btn-primario" {% if not fimReclamacoes %}disabled{% endif %}>
+              Publicar lista definitiva
+            </button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+
+    <p class="texto-suave">
+      Vagas: {{ edicao[2] }} · Nota mínima: {{ edicao[3] }} ·
+      Reclamações: {{ edicao[4].strftime("%d/%m/%Y") }} a {{ edicao[5].strftime("%d/%m/%Y") }}
+      {% if publicadas.get(1) %} · Provisória publicada a {{ publicadas[1].strftime("%d/%m/%Y %H:%M") }}{% endif %}
+      {% if publicadas.get(2) %} · Definitiva publicada a {{ publicadas[2].strftime("%d/%m/%Y %H:%M") }}{% endif %}
+    </p>
+    {% if not definitiva %}
+      <p class="texto-suave">
+        Gerar a lista provisória volta a pôr a ordem automática (apaga os ajustes manuais).
+        A definitiva é a mesma lista e só pode ser publicada depois do prazo de reclamações.
+      </p>
+    {% endif %}
+  </div>
+
+  {% if listaSeriacao or listaParte %}
+
+    <!-- Seriação (provisória: ajustável; definitiva: só consulta) -->
+    <div class="card">
+      <h3 class="card-titulo">{{ "Seriação definitiva" if definitiva else "Seriação provisória" }}</h3>
+      {% if listaSeriacao %}
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Posição</th><th>Candidato</th><th>Pontuação</th><th>Estado</th>
+                {% if not definitiva %}<th>Mudar para a posição</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in listaSeriacao %}
+                <tr>
+                  <td>{{ p[0] }}º</td>
+                  <td><a class="link" href="/docente/candidatura?id_cand={{ p[1] }}">{{ p[2] }}</a></td>
+                  <td>{{ p[3] }} / 20</td>
+                  <td><span class="badge estado-{{ p[4]|lower|replace(' ', '-') }}">{{ p[4] }}</span></td>
+                  {% if not definitiva %}
+                    <td>
+                      <form class="form-linha" action="/docente/ajustar?id_cand={{ p[1] }}" method="post" novalidate>
+                        <div class="campo-grupo campo-curto">
+                          <input name="posicao" type="number" min="1" max="{{ listaSeriacao|length }}" value="{{ p[0] }}" required>
+                          <span class="campo-erro" hidden></span>
+                        </div>
+                        <button type="submit" class="btn btn-contorno btn-pequeno">Mudar</button>
+                      </form>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="texto-suave">Ninguém na seriação.</p>
+      {% endif %}
+    </div>
+
+    <!-- Lista à parte -->
+    <div class="card">
+      <h3 class="card-titulo">Lista à parte <span class="texto-suave">(não cumprem os requisitos mínimos)</span></h3>
+      <p class="texto-suave">Não são eliminados nem seriados: a comissão decide se entram na seriação ou ficam excluídos.</p>
+      {% if listaParte %}
+        <div class="tabela-wrapper">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Candidato</th><th>Pontuação</th><th>Estado</th>
+                {% if not definitiva %}<th>Decisão</th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in listaParte %}
+                <tr>
+                  <td><a class="link" href="/docente/candidatura?id_cand={{ p[1] }}">{{ p[2] }}</a></td>
+                  <td>{{ p[3] }} / 20</td>
+                  <td><span class="badge estado-{{ p[4]|lower|replace(' ', '-') }}">{{ p[4] }}</span></td>
+                  {% if not definitiva %}
+                    <td>
+                      <form class="form-linha" action="/docente/decidir?id_cand={{ p[1] }}" method="post" novalidate>
+                        <div class="campo-grupo">
+                          <select name="decisao" required>
+                            <option value="">Decisão...</option>
+                            <option value="Incluir">Incluir na seriação</option>
+                            <option value="Excluir">Excluir</option>
+                          </select>
+                          <span class="campo-erro" hidden></span>
+                        </div>
+                        <button type="submit" class="btn btn-contorno btn-pequeno">Guardar</button>
+                      </form>
+                    </td>
+                  {% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="texto-suave">A lista à parte está vazia.</p>
+      {% endif %}
+    </div>
+
+  {% else %}
+
+    <!-- Proposta automática (antes de gerar a lista) -->
+    <div class="card">
+      <h3 class="card-titulo">Proposta automática</h3>
+      <p class="texto-suave">Gere a lista provisória para poder ajustar a seriação.</p>
+      <div class="tabela-wrapper">
+        <table class="tabela">
+          <thead><tr><th>Posição</th><th>Candidato</th><th>Pontuação</th></tr></thead>
+          <tbody>
+            {% for s in seriacao %}
+              <tr><td>{{ loop.index }}º</td><td>{{ s[1] }}</td><td>{{ s[2] }} / 20</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if aParte %}
+        <h4>Lista à parte</h4>
+        <ul>
+          {% for s in aParte %}<li>{{ s[1] }} ({{ s[2] }} / 20)</li>{% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/Validacoes.js"></script>
+{% endblock %}

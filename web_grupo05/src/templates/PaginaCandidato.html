@@ -1,0 +1,70 @@
+{% extends "index.html" %}
+
+{% block titulo %}A minha candidatura{% endblock %}
+
+{% block conteudo %}
+  {% set listas = {1: "Seriação provisória", 2: "Seriação definitiva", 3: "Lista à parte"} %}
+
+  <h1 class="titulo-pagina">Olá, {{ session.nome }}</h1>
+
+  {% if "Candidato" not in session.tipos %}
+    <div class="card">
+      <p>Use o menu para aceder às áreas disponíveis.</p>
+    </div>
+
+  {% elif candidatura %}
+    <div class="card">
+      <h2 class="card-titulo">A minha candidatura</h2>
+      <table class="tabela">
+        <tr><th>Nº</th><td>{{ candidatura[0] }}</td></tr>
+        <tr><th>Edição</th><td>{{ candidatura[2] }}</td></tr>
+        <tr><th>Data de submissão</th><td>{{ candidatura[5].strftime("%d/%m/%Y") }}</td></tr>
+        <tr><th>Estado</th>
+            <td><span class="badge estado-{{ candidatura[1]|lower|replace(' ', '-') }}">{{ candidatura[1] }}</span></td></tr>
+        {% if posicao %}
+          <tr><th>Lista</th><td>{{ listas[posicao[2]] }}</td></tr>
+          <tr><th>Posição</th><td>{{ posicao[0] }}º</td></tr>
+          <tr><th>Pontuação final</th><td>{{ posicao[1] }} / 20</td></tr>
+        {% endif %}
+      </table>
+      {% if not posicao %}
+        <p class="texto-suave">A lista de seriação ainda não foi publicada.</p>
+      {% endif %}
+    </div>
+
+    {% if reclamacao %}
+      <div class="card">
+        <h2 class="card-titulo">A minha reclamação</h2>
+        <p><span class="badge estado-{{ reclamacao[0]|lower }}">{{ reclamacao[0] }}</span></p>
+        <p>{{ reclamacao[1] }}</p>
+        {% if reclamacao[2] %}
+          <p><strong>Resposta da comissão:</strong> {{ reclamacao[2] }}</p>
+        {% endif %}
+      </div>
+
+    {% elif podeReclamar %}
+      <div class="card">
+        <h2 class="card-titulo">Apresentar reclamação</h2>
+        <p class="texto-suave">Prazo até {{ candidatura[4].strftime("%d/%m/%Y %H:%M") }}</p>
+        <form action="{{ url_for('submeterReclamacao') }}" method="post" novalidate>
+          <div class="campo-grupo">
+            <label for="comentario">Motivo da reclamação</label>
+            <textarea id="comentario" name="comentario" rows="5" maxlength="500" required></textarea>
+            <span class="campo-erro" hidden></span>
+          </div>
+          <button type="submit" class="btn btn-primario">Submeter reclamação</button>
+        </form>
+      </div>
+    {% endif %}
+
+  {% else %}
+    <div class="card texto-centro">
+      <h2 class="card-titulo">Ainda não submeteu nenhuma candidatura</h2>
+      <a class="btn btn-primario" href="{{ url_for('inserirCan') }}">Inserir candidatura</a>
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/Validacoes.js"></script>
+{% endblock %}

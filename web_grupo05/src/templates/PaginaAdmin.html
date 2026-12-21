@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+
+{% block titulo %}Administração{% endblock %}
+
+{% block conteudo %}
+  <div class="card">
+    <h2 class="card-titulo">Utilizadores</h2>
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead><tr><th>Nome</th><th>E-mail</th><th>Tipos</th><th>Conta</th></tr></thead>
+        <tbody>
+          {% for u in utilizadores %}
+            <tr>
+              <td>{{ u[0] }}</td>
+              <td>{{ u[1] }}</td>
+              <td>{{ u[3] or "—" }}</td>
+              <td>
+                {% if u[2] == 1 %}
+                  <span class="badge estado-avaliada">Confirmado</span>
+                {% else %}
+                  <span class="badge estado-pendente">Por confirmar</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

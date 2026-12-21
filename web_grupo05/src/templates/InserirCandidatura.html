@@ -1,0 +1,90 @@
+{% extends "index.html" %}
+
+{% block titulo %}Submeter candidatura{% endblock %}
+
+{# a página de submissão não tem navbar #}
+{% block menu %}{% endblock %}
+
+{% block conteudo %}
+  <p><a class="link" href="{{ url_for('paginaCandidato') }}">← Voltar</a></p>
+
+  <div class="card">
+    <h1 class="card-titulo">Submeter candidatura</h1>
+
+    {% for erro in erros %}
+      <div class="alerta alerta-erro" role="alert">{{ erro }}</div>
+    {% endfor %}
+
+    <form class="form-candidatura" action="{{ url_for('guardarCandidatura') }}" method="post" enctype="multipart/form-data" novalidate>
+      <div class="campo-grupo">
+        <label for="edicao">Edição</label>
+        <input id="edicao" value="Mestrado" type="text" readonly>
+        <span class="campo-erro" hidden></span>
+      </div>
+
+      <h2 class="secao-titulo">1. Habilitações Académicas</h2>
+
+      <div id="lista-habilitacoes" class="lista-habilitacoes"></div>
+
+      <div id="modelo-habilitacao" class="habilitacao-bloco" hidden>
+        <h3 class="habilitacao-titulo"></h3>
+        <div class="grelha-3">
+          <div class="campo-grupo">
+            <label for="grau">Grau</label>
+            <select id="grau" name="grau">
+              <option value="">Selecionar...</option>
+              <option value="Licenciatura">Licenciatura</option>
+              <option value="Pós-Graduação">Pós-Graduação</option>
+              <option value="Mestrado">Mestrado</option>
+            </select>
+            <span class="campo-erro" hidden></span>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="instituicao">Instituição</label>
+            <input id="instituicao" name="instituicao" type="text">
+            <span class="campo-erro" hidden></span>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="curso">Curso</label>
+            <input id="curso" name="curso" type="text">
+            <span class="campo-erro" hidden></span>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="ano">Ano de conclusão</label>
+            <input id="ano" name="ano_conclusao" type="number">
+            <span class="campo-erro" hidden></span>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="nota">Nota final (0 a 20)</label>
+            <input id="nota" name="nota_final" type="number" min="0" max="20" step="0.01">
+            <span class="campo-erro" hidden></span>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="comprovativo_hab">Comprovativo (PDF)</label>
+            <input id="comprovativo_hab" name="comprovativo_hab" type="file" accept=".pdf">
+            <span class="campo-erro" hidden></span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-perigo btn-remover">Remover</button>
+      </div>
+
+      <button type="button" id="btn-add-habilitacao" class="btn btn-contorno">+ Adicionar habilitação</button>
+      <span id="erro-resumo" class="campo-erro" hidden></span>
+
+      <div id="divcriterios" class="secao-criterios">
+        <h2 class="secao-titulo">2. Critérios</h2>
+      </div>
+
+      <button type="submit" class="btn btn-primario btn-largo">Submeter candidatura</button>
+    </form>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/scripts/InserirCandidatura.js"></script>
+{% endblock %}

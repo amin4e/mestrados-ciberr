@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>PgWeb - Ap01 - Resolução</title>
+		<meta charset="utf-8">
+		
+		<link rel="stylesheet" href="/static/styles/ListaInterativaAlunos.css">
+
+		<script src="/static/scripts/ListaInterativaAlunos.js">
+		</script>
+	</head>
+	<body>
+		<h1 align="center">{{ curso }}</h1>
+		<h2 align="{{ alinha }}">{{ uc }}</h2>
+		<h3 align="center">Modo interativo</h3>
+
+		<div id="fontesDados" aria-label="Fontes de dados">
+			<button type="button" data-source="file">Ficheiro</button>
+			<button type="button" data-source="MySQL">MySQL</button>
+			<button type="button" data-source="PostgreSQL">PostgreSQL</button>
+			<button type="button" data-source="Oracle">Oracle</button>
+		</div>
+		<div id="modoPedido">
+			<label><input type="radio" name="modoPedido" value="ajax" checked> AJAX clássico (XMLHttpRequest)</label>
+			<label><input type="radio" name="modoPedido" value="fetch"> Fetch API</label>
+		</div>
+
+		<p id="estado" role="status" aria-live="polite"></p>
+		<div id="tabelaAlunos"></div>
+
+		<a href="/static/index.html">Back</a>
+
+		<script>iniciarPagina();</script>
+	</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Mestrados ENIDH{% endblock %}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="/static/styles/estilo.css">
+</head>
+<body>
+  {% block menu %}
+  <header class="navbar">
+    <a class="navbar-logo" href="/">Mestrados <span>ENIDH</span></a>
+
+    <nav class="navbar-links">
+      {% if "Candidato" in session.tipos %}
+        <a href="/candidato">A minha candidatura</a>
+      {% endif %}
+      {% if "Docente" in session.tipos %}
+        <a href="/docente">Candidaturas</a>
+        <a href="/docente/criterios">Critérios</a>
+        <a href="/docente/ranking">Ranking</a>
+        <a href="/docente/reclamacoes">Reclamações</a>
+      {% endif %}
+      {% if "Admin" in session.tipos %}
+        <a href="/admin">Administração</a>
+      {% endif %}
+    </nav>
+
+    <div class="navbar-direita">
+      {% if session.id_user %}
+        <span class="navbar-utilizador">
+          <img class="avatar" src="/static/images/profile/{{ session.foto or 'default.svg' }}" alt="">
+          <span class="navbar-nome">{{ session.nome }}</span>
+        </span>
+        <a class="btn btn-contorno" href="/logout">Terminar sessão</a>
+      {% else %}
+        <a class="navbar-link" href="/FormCriaAluno">Criar conta</a>
+        <a class="btn btn-primario btn-pill" href="/login-page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Iniciar Sessão
+        </a>
+      {% endif %}
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="container">
+    {% if request.args.erro %}
+      <div class="alerta alerta-erro" role="alert">{{ request.args.erro }}</div>
+    {% endif %}
+    {% if request.args.aviso %}
+      <div class="alerta alerta-sucesso">{{ request.args.aviso }}</div>
+    {% endif %}
+
+    {% block conteudo %}
+      <section class="hero">
+        <h1>Candidaturas a Mestrado</h1>
+        <p>Crie a sua conta, submeta a candidatura e acompanhe o resultado da seriação.</p>
+        <div class="hero-botoes">
+          <a class="btn btn-primario" href="/FormCriaAluno">Criar conta</a>
+          <a class="btn btn-contorno" href="/login-page">Iniciar sessão</a>
+        </div>
+      </section>
+    {% endblock %}
+  </main>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
