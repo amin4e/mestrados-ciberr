@@ -1,6 +1,0 @@
-#!/bin/bash
-set -e
-cd -- "$(dirname -- "${0}")" || exit
-source "./00-environment.sh"
-
-"${ContainerBinary}" compose -p "${ProjectName}" -f "${ComposeFile}" stop
